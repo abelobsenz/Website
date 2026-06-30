@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Contact Form</title>
+     <link rel="stylesheet" href="style_contact.css">
+     <script src="https://cdnjs.cloudflare.com/ajax/libs/p5.js/1.4.0/p5.js"></script>
+</head>
+<body>
+    <h2>Contact Form</h2>
+    <form action="sendmail.php" method="POST">
+        <label for="name">Name:</label><br>
+        <input type="text" id="name" name="name" required><br>
+        <label for="email">Email:</label><br>
+        <input type="text" id="email" name="email" required><br>
+        <label for="comment">Comment:</label><br>
+        <textarea id="comment" name="comment" required></textarea><br>
+        <input type="submit" value="Submit">
+    </form>
+    <nav>
+        <ul>
+            <li><a href="index.html">Home</a></li>
+            <li><a href="aboutme.html">About Me</a></li>
+            <li><a href="content.html">Content</a></li>
+            <li><a href="contact.html">Contact</a></li>
+        </ul>
+    </nav>
+    <script>
+ let balls = [];
+
+function setup() {
+  createCanvas(1.325*windowWidth, 1.1*windowHeight);
+  for (let i = 0; i < 1000; i++) {
+    balls.push(new Ball());
+  }
+}
+
+function draw() {
+  background(0);
+  
+  balls.forEach((b) => {
+    b.move();
+    b.display();
+  });
+}
+
+class Ball {
+  constructor() {
+    this.d = random(5, 15);
+    this.acceleration = createVector(0, 0);
+    this.location = createVector(random(width), random(height));
+    this.velocity = p5.Vector.random2D().setMag(this.d / 10);
+    this.c = color(255, 255, 255);
+  }
+  
+  display() {
+    noStroke();
+    fill(this.c);
+    ellipse(this.location.x, this.location.y, this.d, this.d);
+  }
+  
+  move() {
+    let mouse = createVector(mouseX, mouseY);
+    this.acceleration = p5.Vector.sub(mouse, this.location).limit(0.1);
+    
+    this.velocity.add(this.acceleration);
+    this.velocity.limit(8);
+    this.location.add(this.velocity);
+    if (this.location.x < 0 || this.location.x > width) this.velocity.x = -this.velocity.x;
+    if (this.location.y < 0 || this.location.y > height) this.velocity.y = -this.velocity.y;
+  }
+}
+    </script>
+</body>
+</html>

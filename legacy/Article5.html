@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Extending Roots of Unity Factorization Method</title>
+    <script src="https://polyfill.io/v3/polyfill.min.js?features=es6"></script>
+    <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+    <link rel="stylesheet" href="Article1.css">
+</head>
+<body>
+    <h1>Supplement: Extending Roots of Unity Factorization Method to the Sum and Difference of <em>n</em>th Even Powers and Discussing More Advanced Applications of the Theorem</h1>
+    <p>Back in February, I factored the sum and difference of <em>n</em>th odd powers using De Moivre’s Theorem in what is, to my knowledge, a novel approach. To access that proof, click <a href="Article1.html">HERE</a>. Additionally, I referenced a single application of my theorem related to evaluating a certain trigonometric series.</p>
+    <p>In this article, I’d like to extend my theorem to the sum and difference of even powers and explore some more complex applications that would be very difficult to figure out without my theorem.</p>
+    <p>Let's Dive In!</p>
+    <h3>Sum and Difference of Even Powers:</h3>
+    <p>Unlike in the February proof for the sum/difference of odd powers, in which I was able to find the factorization for the difference \(x^n - a^n\) and then substitute \(-a\) for \(a\) (because \(n\) is presumed odd) to get the sum \(x^n + a^n\), I will have to split the sum/difference of even powers into two cases.</p>
+    <h4>Case 1: Difference</h4>
+    <p>This is the easier case.</p>
+    <p>Just as in the February proof, using De Moivre’s Theorem, we can prove that:</p>
+    <p>\[ x^n - a^n = \prod_{k=0}^{n-1} \left( x - a \left( \cos \left( \frac{360k^\circ}{n} \right) + i \sin \left( \frac{360k^\circ}{n} \right) \right) \right) \text{ for any } n \in \mathbb{N} \]</p>
+    <p>In fact, the only difference between the odd \(n\) cases and the even \(n\) difference case lies in how we group the \( x - a \left( \cos \left( \frac{360k^\circ}{n} \right) + i \sin \left( \frac{360k^\circ}{n} \right) \right) \) terms such that the imaginary component disappears.</p>
+    <p>We’re looking for pairs \((k_1, k_2)\) selected from the set \(k \in \{ 0, 1, 2, \ldots, n-1 \}\) such that:</p>
+    <p>\[ \frac{360k_1^\circ}{n} + \frac{360k_2^\circ}{n} = 360^\circ \]</p>
+    <p>as such would imply that \(-\frac{360k_1^\circ}{n}\) and \(\frac{360k_2^\circ}{n}\) are coterminal angles.</p>
+    <p>In order for this to be true, \(k_1 + k_2 = n\), meaning we can form pairs \((1, n-1), (2, n-2), (3, n-3), \ldots, \left( \frac{n}{2} - 1, \frac{n}{2} + 1 \right)\) such that the only leftover \(k\) values are \(k = 0\) and \(k = \frac{n}{2}\) since \(n\) is presumed even. Thus, there must be \(\frac{n}{2} - 1\) \((k_1, k_2)\) pairs.</p>
+    <p>Now we can continue with the rest of the proof from February, finding that the expression</p>
+    <p>\[ x^2 - 2ax \cos \left( \frac{360k_1^\circ}{n} \right) + a^2 \]</p>
+    <p>encapsulates both the \(x - a \left( \cos \left( \frac{360k_1^\circ}{n} \right) + i \sin \left( \frac{360k_1^\circ}{n} \right) \right)\) and \(x - a \left( \cos \left( \frac{360k_2^\circ}{n} \right) + i \sin \left( \frac{360k_2^\circ}{n} \right) \right)\) factors for a given pair \((k_1, k_2)\).</p>
+    <p>Finally, we recognize that the excluded \(k\) values, \(k = 0\) and \(k = \frac{n}{2}\), correspond to the factors \((x - a)\) and \((x + a)\), respectively.</p>
+    <p>So the final factored form for the difference of even powers is given as:</p>
+    <p>\[ x^n - a^n = (x - a)(x + a) \prod_{k=1}^{\frac{n}{2} - 1} \left( x^2 - 2ax \cos \left( \frac{360k^\circ}{n} \right) + a^2 \right) \]</p>
+    <h4>Case 2: Sum</h4>
+    <p>This is the harder one, as you’ll notice that unlike the February proof, this one cannot be determined by a simple substitution. Likewise, it's easy to see that there will be no real solutions to \(x^n + a^n = 0\) where \(n\) is even, so this factorization will not conform to the exact structure of the other cases.</p>
+    <p>We start by considering:</p>
+    <p>\[ x^n + a^n = 0 \implies x = \left( -a^n \right)^{\frac{1}{n}} = a \left( \cos \left(\frac{180^\circ + 360k^\circ}{n} \right) + i \sin \left( \frac{180^\circ + 360k^\circ}{n} \right) \right) \text{ for } k \in \{ 0, 1, 2, \ldots, n-1 \} \]</p>
+    <p>So, the factored form is:</p>
+    <p>\[ x^n + a^n = \prod_{k=0}^{n-1} \left( x - a \left( \cos \left( \frac{180^\circ + 360k^\circ}{n} \right) + i \sin \left(  \frac{180^\circ + 360k^\circ}{n} \right) \right) \right) \text{ for any even }n\]</p>
+    <p>To simplify this further, we use the same strategy of trying to find \((k_1, k_2)\) pairs that result in arguments that are coterminal when the opposite of one is taken. To find these pairs, we have:</p>
+    <p>\[ \frac{180^\circ + 360k_1^\circ}{n} + \frac{180^\circ + 360k_2^\circ}{n} = 360^\circ \]</p>
+    <p>or \(k_1 + k_2 = n - 1\). The pairs that satisfy this condition are \((0, n-1), (1, n-2), (2, n-3), \ldots, \left( \frac{n}{2} - 1, \frac{n}{2} \right)\). Just as expected, there are no excluded \(k\) values corresponding to factors that yield real solutions.</p>
+    <p>Following the same logic as in the even \(n\) difference case and the odd \(n\) cases,</p>
+    <p>\[ x^n + a^n = \prod_{k=0}^{\frac{n}{2} - 1} \left( x^2 - 2ax \cos \left( \frac{180^\circ + 360k^\circ}{n} \right) + a^2 \right) \text{ for any even } n\]</p>
+    <h3>New Applications:</h3>
+    <p>In the February article, I left as an exercise for the reader to prove that:</p>
+    <p>\(\sum_{k=1}^{n} \cos\left(\frac{360n^\circ}{2n+1}\right) = -\frac{1}{2}\) for any \(n \in \mathbb{N}\)</p>
+    <p>Essentially the correct approach was to use the other polynomial factorization for the sum/difference of odd powers (you could’ve used either to arrive at this answer), to solve for the given summation based on the constraint on coefficients. With the addition of the even sum/difference factorizations, one can similarly prove that 
+</p>
+        <p>\[ \sum_{k=1}^{n} \cos \left( \frac{360k^\circ}{2n+2} \right) = 0 \text{ for any } n \in \mathbb{N} \]</p>
+    <p>using the other sum/difference polynomial factorization for even powers.</p>
+    <p>Also interesting is that if you expand out more terms in my theorem’s factorization and equate more coefficients, you can solve for more complicated trigonometric summations. Here are two examples that I’ll again leave as exercises for the reader:</p>
+    <p>\[ \sum_{1 \leq j < k \leq n} \cos \left( \frac{360j^\circ}{2n+1} \right) \cos \left( \frac{360k^\circ}{2n+1} \right) = \frac{1 - n}{4} \text{ for any } n \in \mathbb{N}\]</p>
+    <p>And,</p>
+    <p>\[ \sum_{1 \leq i < j < k \leq n} \cos \left( \frac{360i^\circ}{2n+1} \right) \cos \left( \frac{360j^\circ}{2n+1} \right) \cos \left( \frac{360k^\circ}{2n+1} \right) = \frac{n - 5}{16} \text{ for any } n \in \mathbb{N} \]</p>
+    <p>Note that these were both obtained using the odd \(n\) power factorizations in the February article. What’s so interesting about these discoveries is that both summations can be expressed as linear functions, one with positive slope, and one with negative slope, curiously. I imagine that expanding out more terms and examining similar summations using the newfound sum/difference of even powers factorizations may yield more of these functions. Perhaps they also follow some sort of rule as one goes down in power coefficients, though, this is just speculation.</p>
+    <h3>Conclusion:</h3>
+    <p>Unfortunately, I’m not sure if I’ll be able to return to these discoveries for a little bit, as my summer internship is beginning very shortly and I’m swamped with college application business. Certainly, though, I will get to it as soon as I can!</p>
+</body>
+</html>

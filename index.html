@@ -1,0 +1,220 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>STEMbyAbe — Abraham Lobsenz</title>
+  <meta name="description" content="Research articles, code, and tutoring services by Abraham Lobsenz — Jack Byrne Scholar at Dartmouth. Math, ML, biology, cryptography.">
+  <meta name="color-scheme" content="light">
+  <meta name="theme-color" content="#FBF8F3">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="icon" type="image/svg+xml" href="assets/logo-mark.svg">
+  <link rel="stylesheet" href="styles/colors_and_type.css">
+  <link rel="stylesheet" href="styles/kit.css">
+  <script>
+    window.MathJax = {
+      tex: { inlineMath: [['\\(', '\\)']], displayMath: [['\\[', '\\]']] },
+      options: { skipHtmlTags: ['script','noscript','style','textarea','pre','code'] },
+      startup: { typeset: false }
+    };
+  </script>
+  <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to main content</a>
+  <div id="root"></div>
+
+  <script src="https://unpkg.com/react@18.3.1/umd/react.development.js" crossorigin="anonymous"></script>
+  <script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.development.js" crossorigin="anonymous"></script>
+  <script src="https://unpkg.com/@babel/standalone@7.29.0/babel.min.js" crossorigin="anonymous"></script>
+
+  <script type="text/babel" src="components/data.jsx"></script>
+  <script type="text/babel" src="components/math-motion.jsx"></script>
+  <script type="text/babel" src="components/articles.jsx"></script>
+  <script type="text/babel" src="components/Socials.jsx"></script>
+  <script type="text/babel" src="components/Announcement.jsx"></script>
+  <script type="text/babel" src="components/Nav.jsx"></script>
+  <script type="text/babel" src="components/Footer.jsx"></script>
+  <script type="text/babel" src="components/Hero.jsx"></script>
+  <script type="text/babel" src="components/Stats.jsx"></script>
+  <script type="text/babel" src="components/ArticleGrid.jsx"></script>
+  <script type="text/babel" src="components/FeaturedProject.jsx"></script>
+  <script type="text/babel" src="components/Services.jsx"></script>
+  <script type="text/babel" src="components/ArticleView.jsx"></script>
+  <script type="text/babel" src="components/Contact.jsx"></script>
+  <script type="text/babel" src="components/About.jsx"></script>
+
+  <script type="text/babel">
+
+const { useState, useEffect, useCallback } = React;
+
+const ROUTES = new Set(["home", "about", "articles", "services", "contact"]);
+const STORAGE_KEY = "sba.route";
+
+function routeFromHash() {
+  const h = (window.location.hash || "").replace(/^#/, "");
+  if (!h) return null;
+  if (h.startsWith("article-")) {
+    const id = parseInt(h.slice("article-".length), 10);
+    if (ARTICLES.find(a => a.id === id)) return { article: id };
+  }
+  if (ROUTES.has(h)) return { route: h };
+  return null;
+}
+
+function App() {
+  const [route, setRoute] = useState(() => {
+    const fromHash = routeFromHash();
+    if (fromHash?.route) return fromHash.route;
+    const stored = localStorage.getItem(STORAGE_KEY);
+    return ROUTES.has(stored) ? stored : "home";
+  });
+  const [openArticle, setOpenArticle] = useState(() => {
+    const fromHash = routeFromHash();
+    if (fromHash?.article) return ARTICLES.find(a => a.id === fromHash.article) || null;
+    return null;
+  });
+
+  useEffect(() => { try { localStorage.setItem(STORAGE_KEY, route); } catch (e) {} }, [route]);
+
+  // On first load, seed history so the very first back press still leaves the site gracefully
+  // rather than doing nothing. If there's no hash at all, replace with #home.
+  useEffect(() => {
+    if (!window.location.hash) window.history.replaceState({ route: "home" }, "", "#home");
+  }, []);
+
+  const navigate = useCallback((r) => {
+    setOpenArticle(null);
+    setRoute(r);
+    const nextHash = `#${r}`;
+    if (window.location.hash !== nextHash) {
+      window.history.pushState({ route: r }, "", nextHash);
+    }
+    document.querySelector(".page")?.scrollTo({ top: 0, behavior: "smooth" });
+  }, []);
+
+  const openA = useCallback((a) => {
+    setOpenArticle(a);
+    const nextHash = `#article-${a.id}`;
+    if (window.location.hash !== nextHash) {
+      window.history.pushState({ article: a.id }, "", nextHash);
+    }
+    document.querySelector(".page")?.scrollTo({ top: 0, behavior: "smooth" });
+  }, []);
+
+  const backFromArticle = useCallback(() => {
+    // Use real browser back — if there's a prior entry, this restores it;
+    // popstate handler will sync our state. Falls back to articles route.
+    if (window.history.length > 1) {
+      window.history.back();
+    } else {
+      setOpenArticle(null);
+      setRoute("articles");
+      window.history.replaceState({ route: "articles" }, "", "#articles");
+    }
+  }, []);
+
+  // Sync UI state with whatever URL the browser ends up on (back/forward, hash edits).
+  useEffect(() => {
+    const syncFromUrl = () => {
+      const fromHash = routeFromHash();
+      if (!fromHash) { setOpenArticle(null); setRoute("home"); return; }
+      if (fromHash.article) {
+        const art = ARTICLES.find(a => a.id === fromHash.article);
+        if (art) setOpenArticle(art);
+      } else if (fromHash.route) {
+        setOpenArticle(null);
+        setRoute(fromHash.route);
+      }
+    };
+    window.addEventListener("popstate", syncFromUrl);
+    window.addEventListener("hashchange", syncFromUrl);
+    const onNav = (e) => navigate(e.detail);
+    window.addEventListener("sba:navigate", onNav);
+    return () => {
+      window.removeEventListener("popstate", syncFromUrl);
+      window.removeEventListener("hashchange", syncFromUrl);
+      window.removeEventListener("sba:navigate", onNav);
+    };
+  }, [navigate]);
+
+  // Update document title based on route/article
+  useEffect(() => {
+    if (openArticle) {
+      document.title = `${openArticle.title} — STEMbyAbe`;
+    } else {
+      const labels = { home: "Home", about: "About", articles: "Articles", services: "Services", contact: "Contact" };
+      document.title = `${labels[route] || "STEMbyAbe"} — STEMbyAbe`;
+    }
+  }, [route, openArticle]);
+
+  const openById = useCallback((id) => {
+    const a = ARTICLES.find(x => x.id === id);
+    if (a) openA(a);
+  }, [openA]);
+
+  return (
+    <div className="page" style={{ height: "100vh", overflowY: "auto" }}>
+      <Announcement onOpenArticle={openById} />
+      <Nav route={openArticle ? "articles" : route} onNavigate={navigate} />
+      <main id="main" tabIndex={-1}>
+        {openArticle ? (
+          <ArticleView article={openArticle} onBack={backFromArticle} />
+        ) : route === "home" ? (
+          <>
+            <Hero onNavigate={navigate} />
+            <section className="section" aria-labelledby="recent-heading">
+              <div className="container">
+                <div className="section-head">
+                  <div className="title">
+                    <p className="eyebrow">Latest · 4 of {ARTICLES.length}</p>
+                    <h2 id="recent-heading">Recent articles.</h2>
+                  </div>
+                  <p className="side">Long-form writing across math, machine learning, biology, and cryptography.</p>
+                </div>
+                <div className="article-grid">
+                  {ARTICLES.slice(-4).reverse().map((a) => (
+                    <ArticleCard key={a.id} article={a} onOpen={openA} />
+                  ))}
+                </div>
+                <div style={{ marginTop: "var(--space-6)", textAlign: "center" }}>
+                  <a className="btn btn-secondary" href="#articles" onClick={(e) => { e.preventDefault(); navigate("articles"); }}>
+                    View all {ARTICLES.length} articles <span className="arrow" aria-hidden="true">→</span>
+                  </a>
+                </div>
+              </div>
+            </section>
+            <FeaturedProject />
+            <ServicesSection onContact={() => navigate("contact")} />
+          </>
+        ) : route === "about" ? (
+          <About />
+        ) : route === "articles" ? (
+          <section className="section" aria-labelledby="articles-heading">
+            <div className="container">
+              <div className="section-head">
+                <div className="title">
+                  <p className="eyebrow">Content · {ARTICLES.length} articles</p>
+                  <h2 id="articles-heading">Everything I've written.</h2>
+                </div>
+                <p className="side">Filter by topic. Each piece is a deep-dive — a record of me trying to understand something, then trying to explain it.</p>
+              </div>
+              <ArticleGrid onOpen={openA} />
+            </div>
+          </section>
+        ) : route === "services" ? (
+          <ServicesSection onContact={() => navigate("contact")} />
+        ) : route === "contact" ? (
+          <Contact />
+        ) : null}
+      </main>
+      <Footer onNavigate={navigate} />
+    </div>
+  );
+}
+
+ReactDOM.createRoot(document.getElementById("root")).render(<App />);
+</script>
+</body>
+</html>

@@ -1,0 +1,24 @@
+{
+  "permissions": {
+    "allow": [
+      "WebFetch(domain:api.anthropic.com)",
+      "Bash(curl -s -o /tmp/design.json -w \"Status: %{http_code}\\\\nSize: %{size_download}\\\\n\" \"https://api.anthropic.com/v1/design/h/dZ-2Q4sEqpiUsWUxw5p2zg\")",
+      "Bash(curl -sI \"https://api.anthropic.com/v1/design/h/dZ-2Q4sEqpiUsWUxw5p2zg\")",
+      "Bash(curl -s -o /tmp/design.bin -w \"Status: %{http_code}\\\\nSize: %{size_download}\\\\nType: %{content_type}\\\\n\" -H \"Accept: text/html,application/xhtml+xml,application/xml;q=0.9\" -H \"User-Agent: Mozilla/5.0 \\(Macintosh; Intel Mac OS X 10_15_7\\)\" \"https://api.anthropic.com/v1/design/h/dZ-2Q4sEqpiUsWUxw5p2zg\")",
+      "Bash(curl -sIL \"https://api.anthropic.com/v1/design/h/dZ-2Q4sEqpiUsWUxw5p2zg\" -H \"Accept: text/html\")",
+      "Bash(curl -s -o /tmp/design_trailing.bin -w \"Status: %{http_code}\\\\nSize: %{size_download}\\\\nType: %{content_type}\\\\n\" \"https://api.anthropic.com/v1/design/h/dZ-2Q4sEqpiUsWUxw5p2zg/\")",
+      "Bash(node -e ' *)",
+      "Bash(npm --silent init -y)",
+      "Bash(npm --silent i --no-audit --no-fund @babel/parser@7)",
+      "Bash(grep -E '\\\\.pub$|^total|id_')",
+      "Bash(pbcopy)",
+      "Bash(mv ~/Downloads/id_rsa ~/.ssh/bluehost_rsa)",
+      "Bash(mv ~/Downloads/id_rsa.pub ~/.ssh/bluehost_rsa.pub)",
+      "Bash(ssh -o BatchMode=yes -o ConnectTimeout=10 bluehost 'echo OK; pwd; ls -la')",
+      "Bash(ssh -o BatchMode=yes bluehost 'ls -la public_html/ | head -40; echo \"---\"; du -sh public_html/ 2>/dev/null')",
+      "Bash(ssh -o BatchMode=yes bluehost 'cd public_html && echo \"=== Top-level ===\" && ls -la | head -30 && echo \"=== assets/articles ===\" && ls -la assets/articles/ 2>&1 | head -20 && echo \"=== code/ ===\" && ls -la code/ 2>&1 && echo \"=== components/ ===\" && ls -la components/ 2>&1 | head && echo \"=== styles/ ===\" && ls -la styles/ 2>&1 && echo \"=== perms on dirs ===\" && find . -maxdepth 2 -type d -printf \"%m %p\\\\n\" 2>/dev/null | head -20')",
+      "Bash(ssh -o BatchMode=yes bluehost 'cd public_html && echo \"=== SAMPLE PERMS ===\" && ls -l sendmail.php index.html assets/articles/article-1.jpg code/CAP.py 2>&1 && echo \"=== .htaccess ===\" && cat .htaccess')",
+      "WebFetch(domain:arxiv.org)"
+    ]
+  }
+}
